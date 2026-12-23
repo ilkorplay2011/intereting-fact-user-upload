@@ -1,26 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+    <title>Добавить факт</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <h1>Добавить интересный факт</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flashes">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
     <form method="post">
-        <input type="text" placeholder="enter your fact" name="fact" required id="inp">
-        <button onclick="alerting()">add</button>
-        <a href="/">return to main site</a>
+        <input type="text" placeholder="Введите ваш факт" name="fact" maxlength="{{ max_length }}" required id="inp">
+        <button type="submit">Добавить</button>
+        <a href="{{ url_for('main') }}">На главную</a>
     </form>
-    <script>
-        function alerting(){
-            input = document.getElementById("inp")
-            if(input.value === ""){
-                alert("error")
-            }else{
-                alert("succes added")
-            }
-        }
-    </script>
 </body>
 </html>

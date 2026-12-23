@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 flask
+=======
+Flask==3.1.1
+>>>>>>> 0ccce1b (big update Migrate to SQLite, add PRG/flash validation, .gitignore, requirements.txt and update README)

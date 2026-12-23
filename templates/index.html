@@ -1,16 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>interest facts from user</title>
-    <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+    <title>Интересные факты</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Facts from another users, <a href="/post">add your post</a></h1>
+    <h1>Факты от других пользователей, <a href="{{ url_for('posts') }}">добавить свой</a></h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flashes">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
     <ul>
-        {% for i in facts %}
-        <li>{{i}}</li>
+        {% for fact in facts %}
+            <li>{{ fact }}</li>
+        {% else %}
+            <li class="empty">Пока фактов нет — добавьте первый!</li>
         {% endfor %}
     </ul>
 </body>
