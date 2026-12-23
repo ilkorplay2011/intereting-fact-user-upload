@@ -1,28 +1,159 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Интересные факты</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <h1>Факты от других пользователей, <a href="{{ url_for('posts') }}">добавить свой</a></h1>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <div class="flashes">
-                {% for category, message in messages %}
-                    <div class="flash flash-{{ category }}">{{ message }}</div>
+{% extends "base.html" %}
+
+{% block title %}Интересные факты — Факты обо всём{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1 class="hero-title">Коллекция удивительных фактов,<br>добавленных людьми</h1>
+    <p class="hero-subtitle">
+        {{ total }} {{ total|facts_word }}
+        {% if q or selected_category %}по выбранным фильтрам{% else %}обо всём на свете{% endif %}
+        &bull; делитесь тем, что вас удивило
+    </p>
+</section>
+
+<section class="toolbar" aria-label="Поиск, фильтры и сортировка">
+    <form class="search-form" method="get" action="{{ url_for('main') }}" id="filter-form">
+        {% if selected_category %}
+            <input type="hidden" name="category" value="{{ selected_category }}">
+        {% endif %}
+        <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input
+                class="search-input"
+                type="search"
+                name="q"
+                value="{{ q }}"
+                placeholder="Искать факты или авторов..."
+                aria-label="Искать факты или авторов"
+            >
+        </div>
+
+        <div class="chips" role="navigation" aria-label="Фильтр по категориям">
+            <a
+                class="chip {% if not selected_category %}is-active{% endif %}"
+                data-category="Все"
+                href="{{ url_for('main', q=q or None, sort=sort if sort != 'new' else None) }}"
+            >Все</a>
+            {% for cat in categories %}
+                <a
+                    class="chip {% if selected_category == cat %}is-active{% endif %}"
+                    data-category="{{ cat }}"
+                    href="{{ url_for('main', category=cat, q=q or None, sort=sort if sort != 'new' else None) }}"
+                >{{ cat }}</a>
+            {% endfor %}
+        </div>
+
+        <label class="sort-select-wrap" for="sort-select">
+            <span class="sort-prefix">Сортировка:</span>
+            <select id="sort-select" name="sort" class="sort-select" aria-label="Сортировка фактов">
+                <option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option>
+                <option value="top" {% if sort == 'top' %}selected{% endif %}>Популярные</option>
+            </select>
+        </label>
+    </form>
+</section>
+
+{% if facts %}
+    <section class="facts-grid" aria-label="Список фактов">
+        {% for fact in facts %}
+            <article class="fact-card">
+                <a class="fact-text-link" href="{{ url_for('fact_detail', fact_id=fact['id']) }}">
+                    <p class="fact-text">{{ fact['text'] }}</p>
+                </a>
+
+                <div class="fact-card-meta-row">
+                    <a
+                        class="badge"
+                        data-category="{{ fact['category'] }}"
+                        href="{{ url_for('main', category=fact['category'], sort=sort if sort != 'new' else None) }}"
+                    >{{ fact['category'] }}</a>
+
+                    <button
+                        class="like-btn btn-like {% if fact['id'] in liked_ids %}is-liked{% endif %}"
+                        type="button"
+                        data-fact-id="{{ fact['id'] }}"
+                        data-like-url="{{ url_for('toggle_like', fact_id=fact['id']) }}"
+                        aria-pressed="{{ 'true' if fact['id'] in liked_ids else 'false' }}"
+                        aria-label="Нравится"
+                    >
+                        <svg class="like-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span class="like-count">{{ fact['likes'] }}</span>
+                    </button>
+                </div>
+
+                <div class="fact-card-footer">
+                    <span class="fact-author-date">{{ fact['author'] }} &bull; {{ fact['created_at']|format_date }}</span>
+                    <button
+                        class="copy-btn btn-copy"
+                        type="button"
+                        data-copy-text="{{ fact['text'] }}"
+                        title="Скопировать текст"
+                        aria-label="Скопировать текст факта"
+                    >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                        <span class="copy-label">Копировать</span>
+                    </button>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+
+    {% if total_pages > 1 %}
+        <nav class="pagination" aria-label="Пагинация">
+            {% if page > 1 %}
+                <a
+                    class="page-link"
+                    href="{{ url_for('main', page=page - 1, q=q or None, category=selected_category or None, sort=sort if sort != 'new' else None) }}"
+                >← Назад</a>
+            {% else %}
+                <span class="page-link is-disabled">← Назад</span>
+            {% endif %}
+
+            <div class="page-numbers">
+                {% for p in range(1, total_pages + 1) %}
+                    {% if p == page %}
+                        <span class="page-num is-active" aria-current="page">{{ p }}</span>
+                    {% elif p == 1 or p == total_pages or (p >= page - 1 and p <= page + 1) %}
+                        <a
+                            class="page-num"
+                            href="{{ url_for('main', page=p, q=q or None, category=selected_category or None, sort=sort if sort != 'new' else None) }}"
+                        >{{ p }}</a>
+                    {% elif p == page - 2 or p == page + 2 %}
+                        <span class="page-ellipsis">…</span>
+                    {% endif %}
                 {% endfor %}
             </div>
-        {% endif %}
-    {% endwith %}
-    <ul>
-        {% for fact in facts %}
-            <li>{{ fact }}</li>
+
+            {% if page < total_pages %}
+                <a
+                    class="page-link"
+                    href="{{ url_for('main', page=page + 1, q=q or None, category=selected_category or None, sort=sort if sort != 'new' else None) }}"
+                >Вперёд →</a>
+            {% else %}
+                <span class="page-link is-disabled">Вперёд →</span>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% else %}
+    <section class="empty-state">
+        {% if q or selected_category %}
+            <h2>Ничего не найдено</h2>
+            <p>По вашему запросу фактов нет. Попробуйте изменить фильтры или сбросить поиск.</p>
+            <a class="btn btn-secondary" href="{{ url_for('main') }}">Показать все факты</a>
         {% else %}
-            <li class="empty">Пока фактов нет — добавьте первый!</li>
-        {% endfor %}
-    </ul>
-</body>
-</html>
+            <h2>Пока фактов нет</h2>
+            <p>Станьте первым — поделитесь удивительным фактом с сообществом.</p>
+            <a class="btn btn-primary" href="{{ url_for('posts') }}">+ Добавить первый факт</a>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

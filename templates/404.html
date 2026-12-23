@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Страница не найдена — Факты обо всём{% endblock %}
+
+{% block content %}
+<section class="empty-state not-found">
+    <div class="not-found-code">404</div>
+    <h1>Факт не найден</h1>
+    <p>Похоже, такой страницы не существует или факт был удалён.</p>
+    <div class="not-found-actions">
+        <a class="btn btn-primary" href="{{ url_for('main') }}">На главную</a>
+        <a class="btn btn-secondary" href="{{ url_for('random_fact') }}">Случайный факт</a>
+    </div>
+</section>
+{% endblock %}

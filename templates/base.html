@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Факты обо всём — интересные факты{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('main') }}">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18"/>
+                        <path d="M4.2 7.5l15.6 9"/>
+                        <path d="M19.8 7.5l-15.6 9"/>
+                    </svg>
+                </span>
+                <span class="brand-text">Факты обо всём</span>
+            </a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a class="nav-link {% if request.endpoint == 'main' %}is-active{% endif %}" href="{{ url_for('main') }}">Все факты</a>
+                <a class="nav-link" href="{{ url_for('random_fact') }}">Случайный факт</a>
+                <a class="nav-link {% if request.endpoint == 'about' %}is-active{% endif %}" href="{{ url_for('about') }}">О проекте</a>
+                <a class="btn btn-primary btn-sm" href="{{ url_for('posts') }}">+ Добавить факт</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-main">
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flashes" role="status" aria-live="polite">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>Сделано людьми для людей &bull; Flask &amp; SQLite</span>
+        </div>
+    </footer>
+</body>
+</html>

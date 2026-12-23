@@ -1,26 +1,56 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Добавить факт</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <h1>Добавить интересный факт</h1>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <div class="flashes">
-                {% for category, message in messages %}
-                    <div class="flash flash-{{ category }}">{{ message }}</div>
-                {% endfor %}
+{% extends "base.html" %}
+
+{% block title %}Добавить факт — Факты обо всём{% endblock %}
+
+{% block content %}
+<section class="form-wrap">
+    <div class="form-card">
+        <h1 class="form-title">Добавить интересный факт</h1>
+        <p class="form-subtitle">Коротко, ёмко и по делу — до {{ max_length }} символов.</p>
+
+        <form method="post" action="{{ url_for('posts') }}" class="fact-form">
+            <div class="field">
+                <div class="field-header">
+                    <label for="fact-input">Текст факта</label>
+                    <span id="char-counter" class="char-counter" data-max="{{ max_length }}">0 / {{ max_length }}</span>
+                </div>
+                <textarea
+                    id="fact-input"
+                    name="fact"
+                    rows="5"
+                    maxlength="{{ max_length }}"
+                    placeholder="Например: осьминоги имеют три сердца и голубую кровь..."
+                    required
+                ></textarea>
             </div>
-        {% endif %}
-    {% endwith %}
-    <form method="post">
-        <input type="text" placeholder="Введите ваш факт" name="fact" maxlength="{{ max_length }}" required id="inp">
-        <button type="submit">Добавить</button>
-        <a href="{{ url_for('main') }}">На главную</a>
-    </form>
-</body>
-</html>
+
+            <div class="field-grid">
+                <div class="field">
+                    <label for="author-input">Ваше имя <span class="muted">(необязательно)</span></label>
+                    <input
+                        id="author-input"
+                        type="text"
+                        name="author"
+                        maxlength="{{ max_author_length }}"
+                        placeholder="Аноним"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="category-select">Категория</label>
+                    <select id="category-select" name="category">
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if cat == 'Разное' %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Опубликовать факт</button>
+                <a class="btn btn-ghost" href="{{ url_for('main') }}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

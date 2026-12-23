@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}О проекте — Факты обо всём{% endblock %}
+
+{% block content %}
+<section class="detail-wrap">
+    <div class="detail-back">
+        <a class="back-link" href="{{ url_for('main') }}">← Все факты</a>
+    </div>
+
+    <article class="detail-card">
+        <h1 class="form-title">О проекте</h1>
+        <p class="about-text">
+            «Факты обо всём» — небольшая открытая коллекция удивительных фактов, которые добавляют сами пользователи.
+            Здесь можно искать истории по темам и авторам, отмечать понравившиеся лайком без перезагрузки страницы
+            и копировать текст в один клик.
+        </p>
+
+        <div class="about-grid">
+            <div class="about-item">
+                <h3>Категории</h3>
+                <div class="chips">
+                    {% for cat in categories %}
+                        <a class="badge" data-category="{{ cat }}" href="{{ url_for('main', category=cat) }}">{{ cat }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="about-item">
+                <h3>Стек</h3>
+                <p class="muted">Python, Flask, встроенный SQLite, Jinja2, чистый HTML/CSS и vanilla JS без тяжёлых зависимостей.</p>
+            </div>
+        </div>
+
+        <div class="detail-actions">
+            <a class="btn btn-primary" href="{{ url_for('posts') }}">+ Добавить факт</a>
+            <a class="btn btn-secondary" href="{{ url_for('random_fact') }}">Случайный факт</a>
+        </div>
+    </article>
+</section>
+{% endblock %}
