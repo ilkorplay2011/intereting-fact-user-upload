@@ -46,6 +46,17 @@
                 </div>
             </div>
 
+            <div class="field">
+                <label for="source-input">Источник <span class="muted">(ссылка или название, необязательно)</span></label>
+                <input
+                    id="source-input"
+                    type="text"
+                    name="source"
+                    maxlength="{{ max_source_length }}"
+                    placeholder="https://... или название книги, статьи"
+                >
+            </div>
+
             <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Опубликовать факт</button>
                 <a class="btn btn-ghost" href="{{ url_for('main') }}">Отмена</a>

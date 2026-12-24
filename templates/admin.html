@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-панель — Факты обо всём{% endblock %}
+
+{% block content %}
+<section class="admin-header">
+    <div>
+        <h1 class="form-title">Админ-панель</h1>
+        <p class="muted">Статистика коллекции и модерация фактов.</p>
+    </div>
+    <form method="post" action="{{ url_for('admin_logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-secondary btn-sm" type="submit">Выйти</button>
+    </form>
+</section>
+
+<section class="admin-stats" aria-label="Общая статистика">
+    <div class="stat-card">
+        <span class="stat-label">Всего фактов</span>
+        <strong class="stat-value">{{ total_facts }}</strong>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Всего лайков</span>
+        <strong class="stat-value">{{ total_likes }}</strong>
+    </div>
+    <div class="stat-card stat-card-wide">
+        <span class="stat-label">По категориям</span>
+        <div class="chips admin-cat-chips">
+            {% for cat, cnt in category_stats %}
+                <span class="badge" data-category="{{ cat }}">{{ cat }}: {{ cnt }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if top_facts %}
+<section class="admin-section" aria-label="Топ-5 по лайкам">
+    <h2 class="admin-section-title">Топ-5 по лайкам</h2>
+    <div class="admin-top-list">
+        {% for fact in top_facts %}
+            <div class="admin-top-item">
+                <div class="admin-top-main">
+                    <span class="badge" data-category="{{ fact['category'] }}">{{ fact['category'] }}</span>
+                    <a class="admin-fact-link" href="{{ url_for('fact_detail', fact_id=fact['id']) }}">
+                        {{ fact['text']|truncate(120, True) }}
+                    </a>
+                </div>
+                <span class="admin-likes">♥ {{ fact['likes'] }}</span>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="admin-section" aria-label="Все факты">
+    <h2 class="admin-section-title">Все факты ({{ total_facts }})</h2>
+    {% if all_facts %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Факт</th>
+                        <th>Категория</th>
+                        <th>Автор</th>
+                        <th>Лайки</th>
+                        <th>Дата</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fact in all_facts %}
+                        <tr>
+                            <td class="muted">#{{ fact['id'] }}</td>
+                            <td class="admin-cell-text">
+                                <a class="admin-fact-link" href="{{ url_for('fact_detail', fact_id=fact['id']) }}">
+                                    {{ fact['text']|truncate(110, True) }}
+                                </a>
+                                {% if fact['source'] %}
+                                    <div class="admin-cell-source">Источник: {{ fact['source']|truncate(60, True) }}</div>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge" data-category="{{ fact['category'] }}">{{ fact['category'] }}</span></td>
+                            <td>{{ fact['author'] }}</td>
+                            <td>{{ fact['likes'] }}</td>
+                            <td class="muted nowrap">{{ fact['created_at']|format_date }}</td>
+                            <td class="admin-cell-action">
+                                <form
+                                    method="post"
+                                    action="{{ url_for('admin_delete_fact', fact_id=fact['id']) }}"
+                                    class="js-confirm-delete"
+                                    data-confirm="Удалить факт #{{ fact['id'] }}?"
+                                >
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="btn btn-danger btn-sm" type="submit">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>Фактов пока нет.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Факты обо всём — интересные факты{% endblock %}</title>
+    <meta property="og:site_name" content="Факты обо всём">
+    {% block meta %}
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Факты обо всём — коллекция удивительных фактов">
+    <meta property="og:description" content="Открытая коллекция интересных фактов от сообщества: наука, история, IT, космос и природа.">
+    <meta name="twitter:card" content="summary">
+    {% endblock %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">

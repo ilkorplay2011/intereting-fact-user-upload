@@ -1,6 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Факт #{{ fact['id'] }} — Факты обо всём{% endblock %}
+{% block title %}{{ fact['category'] }} — Факт #{{ fact['id'] }} — Факты обо всём{% endblock %}
+
+{% block meta %}
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ fact['category'] }} — Факты обо всём">
+<meta property="og:description" content="{{ fact['text']|truncate(200, True) }}">
+<meta property="og:url" content="{{ request.url }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ fact['category'] }} — Факты обо всём">
+<meta name="twitter:description" content="{{ fact['text']|truncate(200, True) }}">
+{% endblock %}
 
 {% block content %}
 <section class="detail-wrap">
@@ -22,6 +32,16 @@
 
         <div class="detail-meta">
             <span class="detail-author">Автор: <strong>{{ fact['author'] }}</strong></span>
+            {% if fact['source'] %}
+                <div class="detail-source">
+                    <span>Источник:</span>
+                    {% if fact['source']|is_http_url %}
+                        <a class="source-link" href="{{ fact['source'] }}" target="_blank" rel="noopener noreferrer">{{ fact['source'] }}</a>
+                    {% else %}
+                        <span class="source-text">{{ fact['source'] }}</span>
+                    {% endif %}
+                </div>
+            {% endif %}
         </div>
 
         <div class="detail-actions">
@@ -36,6 +56,18 @@
                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                 </svg>
                 <span class="like-count">{{ fact['likes'] }}</span>
+            </button>
+
+            <button
+                class="btn btn-secondary btn-bookmark"
+                type="button"
+                data-fact-id="{{ fact['id'] }}"
+                aria-pressed="false"
+            >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span class="bookmark-label">Сохранить</span>
             </button>
 
             <button

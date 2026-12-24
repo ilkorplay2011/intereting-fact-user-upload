@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-панель недоступна — Факты обо всём{% endblock %}
+
+{% block content %}
+<section class="empty-state not-found">
+    <div class="not-found-code">403</div>
+    <h1>Админ-панель отключена</h1>
+    <p>Переменная окружения <code>ADMIN_PASSWORD</code> не задана. Укажите пароль в окружении и перезапустите сервер.</p>
+    <div class="not-found-actions">
+        <a class="btn btn-secondary" href="{{ url_for('main') }}">На главную</a>
+    </div>
+</section>
+{% endblock %}

@@ -2,6 +2,16 @@
 
 {% block title %}Интересные факты — Факты обо всём{% endblock %}
 
+{% block meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="Факты обо всём — коллекция удивительных фактов">
+<meta property="og:description" content="Коллекция удивительных фактов, добавленных людьми. Наука, история, IT, космос, природа и многое другое.">
+<meta property="og:url" content="{{ request.url }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Факты обо всём — коллекция удивительных фактов">
+<meta name="twitter:description" content="Коллекция удивительных фактов, добавленных людьми.">
+{% endblock %}
+
 {% block content %}
 <section class="hero">
     <h1 class="hero-title">Коллекция удивительных фактов,<br>добавленных людьми</h1>
@@ -45,6 +55,18 @@
                     href="{{ url_for('main', category=cat, q=q or None, sort=sort if sort != 'new' else None) }}"
                 >{{ cat }}</a>
             {% endfor %}
+            <button
+                type="button"
+                id="bookmarks-toggle"
+                class="chip chip-saved"
+                aria-pressed="false"
+            >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>Сохранённые</span>
+                <span id="bookmarks-count" class="chip-count" hidden>0</span>
+            </button>
         </div>
 
         <label class="sort-select-wrap" for="sort-select">
@@ -57,42 +79,66 @@
     </form>
 </section>
 
-{% if facts %}
-    <section class="facts-grid" aria-label="Список фактов">
-        {% for fact in facts %}
-            <article class="fact-card">
-                <a class="fact-text-link" href="{{ url_for('fact_detail', fact_id=fact['id']) }}">
-                    <p class="fact-text">{{ fact['text'] }}</p>
-                </a>
+<div id="main-feed">
+    {% if fact_of_day and not q and not selected_category and page == 1 %}
+        <section class="fact-of-day" aria-label="Факт дня">
+            <div class="fod-header">
+                <span class="fod-label">Факт дня</span>
+                <a
+                    class="badge"
+                    data-category="{{ fact_of_day['category'] }}"
+                    href="{{ url_for('main', category=fact_of_day['category']) }}"
+                >{{ fact_of_day['category'] }}</a>
+            </div>
 
-                <div class="fact-card-meta-row">
-                    <a
-                        class="badge"
-                        data-category="{{ fact['category'] }}"
-                        href="{{ url_for('main', category=fact['category'], sort=sort if sort != 'new' else None) }}"
-                    >{{ fact['category'] }}</a>
+            <a class="fod-text-link" href="{{ url_for('fact_detail', fact_id=fact_of_day['id']) }}">
+                <p class="fod-text">{{ fact_of_day['text'] }}</p>
+            </a>
 
+            {% if fact_of_day['source'] %}
+                <div class="fact-source">
+                    <span>Источник:</span>
+                    {% if fact_of_day['source']|is_http_url %}
+                        <a class="source-link" href="{{ fact_of_day['source'] }}" target="_blank" rel="noopener noreferrer">{{ fact_of_day['source'] }}</a>
+                    {% else %}
+                        <span class="source-text">{{ fact_of_day['source'] }}</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <div class="fod-footer">
+                <span class="fact-author-date">{{ fact_of_day['author'] }} &bull; {{ fact_of_day['created_at']|format_date }}</span>
+                <div class="card-footer-actions">
                     <button
-                        class="like-btn btn-like {% if fact['id'] in liked_ids %}is-liked{% endif %}"
+                        class="like-btn btn-like {% if fact_of_day['id'] in liked_ids %}is-liked{% endif %}"
                         type="button"
-                        data-fact-id="{{ fact['id'] }}"
-                        data-like-url="{{ url_for('toggle_like', fact_id=fact['id']) }}"
-                        aria-pressed="{{ 'true' if fact['id'] in liked_ids else 'false' }}"
+                        data-fact-id="{{ fact_of_day['id'] }}"
+                        data-like-url="{{ url_for('toggle_like', fact_id=fact_of_day['id']) }}"
+                        aria-pressed="{{ 'true' if fact_of_day['id'] in liked_ids else 'false' }}"
                         aria-label="Нравится"
                     >
                         <svg class="like-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                         </svg>
-                        <span class="like-count">{{ fact['likes'] }}</span>
+                        <span class="like-count">{{ fact_of_day['likes'] }}</span>
                     </button>
-                </div>
-
-                <div class="fact-card-footer">
-                    <span class="fact-author-date">{{ fact['author'] }} &bull; {{ fact['created_at']|format_date }}</span>
+                    <button
+                        class="bookmark-btn btn-bookmark"
+                        type="button"
+                        data-fact-id="{{ fact_of_day['id'] }}"
+                        aria-pressed="false"
+                        title="Сохранить в закладки"
+                        aria-label="Сохранить факт в закладки"
+                    >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <span class="bookmark-label">Сохранить</span>
+                    </button>
                     <button
                         class="copy-btn btn-copy"
                         type="button"
-                        data-copy-text="{{ fact['text'] }}"
+                        data-copy-text="{{ fact_of_day['text'] }}"
                         title="Скопировать текст"
                         aria-label="Скопировать текст факта"
                     >
@@ -103,57 +149,143 @@
                         <span class="copy-label">Копировать</span>
                     </button>
                 </div>
-            </article>
-        {% endfor %}
-    </section>
-
-    {% if total_pages > 1 %}
-        <nav class="pagination" aria-label="Пагинация">
-            {% if page > 1 %}
-                <a
-                    class="page-link"
-                    href="{{ url_for('main', page=page - 1, q=q or None, category=selected_category or None, sort=sort if sort != 'new' else None) }}"
-                >← Назад</a>
-            {% else %}
-                <span class="page-link is-disabled">← Назад</span>
-            {% endif %}
-
-            <div class="page-numbers">
-                {% for p in range(1, total_pages + 1) %}
-                    {% if p == page %}
-                        <span class="page-num is-active" aria-current="page">{{ p }}</span>
-                    {% elif p == 1 or p == total_pages or (p >= page - 1 and p <= page + 1) %}
-                        <a
-                            class="page-num"
-                            href="{{ url_for('main', page=p, q=q or None, category=selected_category or None, sort=sort if sort != 'new' else None) }}"
-                        >{{ p }}</a>
-                    {% elif p == page - 2 or p == page + 2 %}
-                        <span class="page-ellipsis">…</span>
-                    {% endif %}
-                {% endfor %}
             </div>
-
-            {% if page < total_pages %}
-                <a
-                    class="page-link"
-                    href="{{ url_for('main', page=page + 1, q=q or None, category=selected_category or None, sort=sort if sort != 'new' else None) }}"
-                >Вперёд →</a>
-            {% else %}
-                <span class="page-link is-disabled">Вперёд →</span>
-            {% endif %}
-        </nav>
+        </section>
     {% endif %}
-{% else %}
-    <section class="empty-state">
-        {% if q or selected_category %}
-            <h2>Ничего не найдено</h2>
-            <p>По вашему запросу фактов нет. Попробуйте изменить фильтры или сбросить поиск.</p>
-            <a class="btn btn-secondary" href="{{ url_for('main') }}">Показать все факты</a>
-        {% else %}
-            <h2>Пока фактов нет</h2>
-            <p>Станьте первым — поделитесь удивительным фактом с сообществом.</p>
-            <a class="btn btn-primary" href="{{ url_for('posts') }}">+ Добавить первый факт</a>
+
+    {% if facts %}
+        <section class="facts-grid" aria-label="Список фактов">
+            {% for fact in facts %}
+                <article class="fact-card">
+                    <a class="fact-text-link" href="{{ url_for('fact_detail', fact_id=fact['id']) }}">
+                        <p class="fact-text">{{ fact['text'] }}</p>
+                    </a>
+
+                    {% if fact['source'] %}
+                        <div class="fact-source">
+                            <span>Источник:</span>
+                            {% if fact['source']|is_http_url %}
+                                <a class="source-link" href="{{ fact['source'] }}" target="_blank" rel="noopener noreferrer">{{ fact['source'] }}</a>
+                            {% else %}
+                                <span class="source-text">{{ fact['source'] }}</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <div class="fact-card-meta-row">
+                        <a
+                            class="badge"
+                            data-category="{{ fact['category'] }}"
+                            href="{{ url_for('main', category=fact['category'], sort=sort if sort != 'new' else None) }}"
+                        >{{ fact['category'] }}</a>
+
+                        <div class="card-meta-actions">
+                            <button
+                                class="bookmark-btn btn-bookmark"
+                                type="button"
+                                data-fact-id="{{ fact['id'] }}"
+                                aria-pressed="false"
+                                title="Сохранить в закладки"
+                                aria-label="Сохранить факт в закладки"
+                            >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </button>
+
+                            <button
+                                class="like-btn btn-like {% if fact['id'] in liked_ids %}is-liked{% endif %}"
+                                type="button"
+                                data-fact-id="{{ fact['id'] }}"
+                                data-like-url="{{ url_for('toggle_like', fact_id=fact['id']) }}"
+                                aria-pressed="{{ 'true' if fact['id'] in liked_ids else 'false' }}"
+                                aria-label="Нравится"
+                            >
+                                <svg class="like-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </svg>
+                                <span class="like-count">{{ fact['likes'] }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="fact-card-footer">
+                        <span class="fact-author-date">{{ fact['author'] }} &bull; {{ fact['created_at']|format_date }}</span>
+                        <button
+                            class="copy-btn btn-copy"
+                            type="button"
+                            data-copy-text="{{ fact['text'] }}"
+                            title="Скопировать текст"
+                            aria-label="Скопировать текст факта"
+                        >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                            </svg>
+                            <span class="copy-label">Копировать</span>
+                        </button>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+
+        {% if total_pages > 1 %}
+            <nav class="pagination" aria-label="Пагинация">
+                {% if page > 1 %}
+                    <a
+                        class="page-link"
+                        href="{{ url_for('main', page=page - 1, q=q or None, category=selected_category or None, sort=sort if sort != 'new' else None) }}"
+                    >← Назад</a>
+                {% else %}
+                    <span class="page-link is-disabled">← Назад</span>
+                {% endif %}
+
+                <div class="page-numbers">
+                    {% for p in range(1, total_pages + 1) %}
+                        {% if p == page %}
+                            <span class="page-num is-active" aria-current="page">{{ p }}</span>
+                        {% elif p == 1 or p == total_pages or (p >= page - 1 and p <= page + 1) %}
+                            <a
+                                class="page-num"
+                                href="{{ url_for('main', page=p, q=q or None, category=selected_category or None, sort=sort if sort != 'new' else None) }}"
+                            >{{ p }}</a>
+                        {% elif p == page - 2 or p == page + 2 %}
+                            <span class="page-ellipsis">…</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                {% if page < total_pages %}
+                    <a
+                        class="page-link"
+                        href="{{ url_for('main', page=page + 1, q=q or None, category=selected_category or None, sort=sort if sort != 'new' else None) }}"
+                    >Вперёд →</a>
+                {% else %}
+                    <span class="page-link is-disabled">Вперёд →</span>
+                {% endif %}
+            </nav>
         {% endif %}
-    </section>
-{% endif %}
+    {% else %}
+        <section class="empty-state">
+            {% if q or selected_category %}
+                <h2>Ничего не найдено</h2>
+                <p>По вашему запросу фактов нет. Попробуйте изменить фильтры или сбросить поиск.</p>
+                <a class="btn btn-secondary" href="{{ url_for('main') }}">Показать все факты</a>
+            {% else %}
+                <h2>Пока фактов нет</h2>
+                <p>Станьте первым — поделитесь удивительным фактом с сообществом.</p>
+                <a class="btn btn-primary" href="{{ url_for('posts') }}">+ Добавить первый факт</a>
+            {% endif %}
+        </section>
+    {% endif %}
+</div>
+
+<section id="bookmarks-view" class="bookmarks-view" hidden aria-label="Сохранённые факты">
+    <div id="bookmarks-grid" class="facts-grid"></div>
+    <div id="bookmarks-empty" class="empty-state" hidden>
+        <h2>Пока нет сохранённых фактов</h2>
+        <p>Нажимайте на значок закладки на карточках, чтобы собирать личную подборку прямо в браузере.</p>
+        <button type="button" id="bookmarks-back" class="btn btn-secondary">Вернуться ко всем фактам</button>
+    </div>
+</section>
 {% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в админ-панель — Факты обо всём{% endblock %}
+
+{% block content %}
+<section class="form-wrap admin-login-wrap">
+    <div class="form-card">
+        <h1 class="form-title">Админ-панель</h1>
+        <p class="form-subtitle">Введите пароль администратора для управления фактами.</p>
+
+        <form method="post" action="{{ url_for('admin') }}" class="fact-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="field">
+                <label for="admin-password">Пароль</label>
+                <input
+                    id="admin-password"
+                    type="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Войти</button>
+                <a class="btn btn-ghost" href="{{ url_for('main') }}">На главную</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
